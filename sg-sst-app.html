@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SG-SST - Sistema de Gestión de Seguridad y Salud en el Trabajo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        .sidebar-link:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        .sidebar-link.active {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #3b82f6;
+            font-weight: 600;
+        }
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .section-content {
+            display: none;
+        }
+        .section-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-cumple { background-color: #10b981; color: white; }
+        .status-no-cumple { background-color: #ef4444; color: white; }
+        .status-parcial { background-color: #f59e0b; color: white; }
+        .status-pendiente { background-color: #6b7280; color: white; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-shield-alt text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">SG-SST</h1>
+                        <p class="text-sm text-blue-100">Sistema de Gestión de Seguridad y Salud en el Trabajo</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm" id="empresaNombre">Mi Empresa S.A.S.</p>
+                        <p class="text-xs text-blue-200">Decreto 1072 | Resolución 0312</p>
+                    </div>
+                    <button onclick="mostrarConfiguracion()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-lg min-h-screen">
+            <nav class="p-4">
+                <div class="space-y-2">
+                    <a href="#" onclick="mostrarSeccion('dashboard')" class="sidebar-link active flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-th-large w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <div class="pt-4 pb-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase px-3">Ciclo PHVA</p>
+                    </div>
+                    
+                    <a href="#" onclick="mostrarSeccion('planificar')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-clipboard-list w-5"></i>
+                        <span>Planificar</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('hacer')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-tasks w-5"></i>
+                        <span>Hacer</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('verificar')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-check-circle w-5"></i>
+                        <span>Verificar</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('actuar')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-sync-alt w-5"></i>
+                        <span>Actuar</span>
+                    </a>
+                    
+                    <div class="pt-4 pb-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase px-3">Gestión</p>
+                    </div>
+                    
+                    <a href="#" onclick="mostrarSeccion('riesgos')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-exclamation-triangle w-5"></i>
+                        <span>Matriz de Riesgos</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('accidentes')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-ambulance w-5"></i>
+                        <span>Accidentes e Incidentes</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('capacitaciones')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-graduation-cap w-5"></i>
+                        <span>Capacitaciones</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('indicadores')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Indicadores</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('evaluacion')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-clipboard-check w-5"></i>
+                        <span>Evaluación Res. 0312</span>
+                    </a>
+                    
+                    <a href="#" onclick="mostrarSeccion('documentos')" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg">
+                        <i class="fas fa-folder-open w-5"></i>
+                        <span>Documentos</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section-content active">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Dashboard</h2>
+                    <p class="text-gray-600">Vista general del Sistema de Gestión SST</p>
+                </div>
+
+                <!-- KPIs Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i class="fas fa-percentage text-blue-600 text-2xl"></i>
+                            </div>
+                            <span class="text-3xl font-bold text-blue-600" id="cumplimientoTotal">0%</span>
+                        </div>
+                        <h3 class="text-gray-600 text-sm font-semibold">Cumplimiento Total</h3>
+                        <p class="text-xs text-gray-400 mt-1">Resolución 0312</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-user-check text-green-600 text-2xl"></i>
+                            </div>
+                            <span class="text-3xl font-bold text-green-600" id="trabajadoresActivos">0</span>
+                        </div>
+                        <h3 class="text-gray-600 text-sm font-semibold">Trabajadores Activos</h3>
+                        <p class="text-xs text-gray-400 mt-1">Con SST al día</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <i class="fas fa-hard-hat text-yellow-600 text-2xl"></i>
+                            </div>
+                            <span class="text-3xl font-bold text-yellow-600" id="riesgosAltos">0</span>
+                        </div>
+                        <h3 class="text-gray-600 text-sm font-semibold">Riesgos Altos</h3>
+                        <p class="text-xs text-gray-400 mt-1">Requieren atención</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <i class="fas fa-exclamation-circle text-red-600 text-2xl"></i>
+                            </div>
+                            <span class="text-3xl font-bold text-red-600" id="accidentesAnio">0</span>
+                        </div>
+                        <h3 class="text-gray-600 text-sm font-semibold">Accidentes este año</h3>
+                        <p class="text-xs text-gray-400 mt-1">Año <span id="anioActual"></span></p>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Cumplimiento por Estándar</h3>
+                        <canvas id="chartCumplimiento" height="250"></canvas>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Tendencia de Accidentalidad</h3>
+                        <canvas id="chartAccidentes" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Actividades Recientes</h3>
+                    <div class="space-y-4" id="actividadesRecientes">
+                        <div class="flex items-start space-x-4 pb-4 border-b">
+                            <div class="bg-blue-100 p-2 rounded-lg">
+                                <i class="fas fa-clipboard-list text-blue-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-gray-800 font-medium">Sistema inicializado</p>
+                                <p class="text-sm text-gray-500">Comience agregando información de su empresa</p>
+                            </div>
+                            <span class="text-xs text-gray-400">Hoy</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Planificar Section -->
+            <section id="planificar" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Planificar</h2>
+                    <p class="text-gray-600">Recursos, roles, responsabilidades y planificación</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Política SST -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-file-alt text-blue-600 mr-3"></i>
+                            Política de SST
+                        </h3>
+                        <textarea id="politicaSST" class="w-full p-3 border border-gray-300 rounded-lg h-40" placeholder="Escriba la política de seguridad y salud en el trabajo de su empresa..."></textarea>
+                        <button onclick="guardarPolitica()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-save mr-2"></i>Guardar Política
+                        </button>
+                    </div>
+
+                    <!-- Objetivos -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-bullseye text-green-600 mr-3"></i>
+                            Objetivos SST
+                        </h3>
+                        <div id="listaObjetivos" class="space-y-2 mb-4">
+                            <!-- Objetivos se cargarán aquí -->
+                        </div>
+                        <div class="flex space-x-2">
+                            <input type="text" id="nuevoObjetivo" class="flex-1 p-2 border border-gray-300 rounded-lg" placeholder="Agregar nuevo objetivo...">
+                            <button onclick="agregarObjetivo()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsable SST -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-user-tie text-purple-600 mr-3"></i>
+                            Responsable del SG-SST
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                                <input type="text" id="responsableNombre" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Nombre del responsable">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Cargo</label>
+                                <input type="text" id="responsableCargo" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Cargo">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Licencia SST</label>
+                                <input type="text" id="responsableLicencia" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Número de licencia">
+                            </div>
+                            <button onclick="guardarResponsable()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">
+                                <i class="fas fa-save mr-2"></i>Guardar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- COPASST -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-users text-orange-600 mr-3"></i>
+                            COPASST / Vigía
+                        </h3>
+                        <div id="listaMiembrosCOPASST" class="space-y-2 mb-4">
+                            <!-- Miembros se cargarán aquí -->
+                        </div>
+                        <div class="flex space-x-2">
+                            <input type="text" id="nuevoMiembroCOPASST" class="flex-1 p-2 border border-gray-300 rounded-lg" placeholder="Nombre del miembro...">
+                            <button onclick="agregarMiembroCOPASST()" class="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hacer Section -->
+            <section id="hacer" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Hacer</h2>
+                    <p class="text-gray-600">Ejecución del plan de trabajo anual</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Plan de Trabajo Anual</h3>
+                        <button onclick="agregarActividadPlan()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>Nueva Actividad
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actividad</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Objetivo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Responsable</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPlanTrabajo" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                        No hay actividades registradas. Haga clic en "Nueva Actividad" para comenzar.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Verificar Section -->
+            <section id="verificar" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Verificar</h2>
+                    <p class="text-gray-600">Auditorías, inspecciones y seguimiento</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-search text-blue-600 mr-3"></i>
+                            Inspecciones de Seguridad
+                        </h3>
+                        <button onclick="nuevaInspeccion()" class="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 mb-4">
+                            <i class="fas fa-plus mr-2"></i>Nueva Inspección
+                        </button>
+                        <div id="listaInspecciones" class="space-y-2">
+                            <p class="text-gray-500 text-sm">No hay inspecciones registradas</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-clipboard-check text-green-600 mr-3"></i>
+                            Auditorías Internas
+                        </h3>
+                        <button onclick="nuevaAuditoria()" class="w-full bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 mb-4">
+                            <i class="fas fa-plus mr-2"></i>Nueva Auditoría
+                        </button>
+                        <div id="listaAuditorias" class="space-y-2">
+                            <p class="text-gray-500 text-sm">No hay auditorías registradas</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actuar Section -->
+            <section id="actuar" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Actuar</h2>
+                    <p class="text-gray-600">Acciones correctivas, preventivas y de mejora</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Plan de Mejoramiento</h3>
+                        <button onclick="nuevaAccionMejora()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>Nueva Acción
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descripción</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Responsable</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Límite</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAccionesMejora" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                        No hay acciones de mejora registradas
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Matriz de Riesgos Section -->
+            <section id="riesgos" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Matriz de Identificación de Peligros y Valoración de Riesgos</h2>
+                    <p class="text-gray-600">Según GTC 45</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">Matriz de Riesgos</h3>
+                            <p class="text-sm text-gray-500">Identificación y valoración de peligros</p>
+                        </div>
+                        <button onclick="nuevoRiesgo()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                            <i class="fas fa-plus mr-2"></i>Nuevo Riesgo
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proceso</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actividad</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Peligro</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Efectos</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nivel Riesgo</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Controles</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaRiesgos" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                                        No hay riesgos registrados. Haga clic en "Nuevo Riesgo" para comenzar.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leyenda de Niveles de Riesgo -->
+                <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Leyenda de Niveles de Riesgo</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 bg-red-600 rounded"></div>
+                            <span class="text-sm">Crítico (IV)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 bg-orange-500 rounded"></div>
+                            <span class="text-sm">Alto (III)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 bg-yellow-400 rounded"></div>
+                            <span class="text-sm">Medio (II)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 bg-green-500 rounded"></div>
+                            <span class="text-sm">Bajo (I)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accidentes e Incidentes Section -->
+            <section id="accidentes" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Gestión de Accidentes e Incidentes</h2>
+                    <p class="text-gray-600">Investigación y análisis de eventos</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Registro de Eventos</h3>
+                        <button onclick="nuevoAccidente()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                            <i class="fas fa-plus mr-2"></i>Reportar Evento
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trabajador</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descripción</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gravedad</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Investigación</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAccidentes" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                                        No hay eventos registrados
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Capacitaciones Section -->
+            <section id="capacitaciones" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Gestión de Capacitaciones</h2>
+                    <p class="text-gray-600">Plan de formación y entrenamiento</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Capacitaciones Programadas y Realizadas</h3>
+                        <button onclick="nuevaCapacitacion()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>Nueva Capacitación
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tema</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duración</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Instructor</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asistentes</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaCapacitaciones" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                                        No hay capacitaciones registradas
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Indicadores Section -->
+            <section id="indicadores" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Indicadores de Gestión SST</h2>
+                    <p class="text-gray-600">Medición y seguimiento del desempeño</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-heartbeat text-red-600 mr-3"></i>
+                            Índice de Frecuencia (IF)
+                        </h3>
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-red-600" id="indiceGravedad">0.0</p>
+                            <p class="text-sm text-gray-500 mt-2">AT por cada 100 trabajadores</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-calendar-times text-orange-600 mr-3"></i>
+                            Índice de Severidad (IS)
+                        </h3>
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-orange-600" id="indiceSeveridad">0.0</p>
+                            <p class="text-sm text-gray-500 mt-2">Días perdidos por AT</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-chart-area text-blue-600 mr-3"></i>
+                            Índice de Lesión Incapacitante (ILI)
+                        </h3>
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-blue-600" id="indiceILI">0.0</p>
+                            <p class="text-sm text-gray-500 mt-2">IF x IS / 1000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Parámetros para Cálculo</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Número de Trabajadores</label>
+                            <input type="number" id="numTrabajadores" class="w-full p-2 border border-gray-300 rounded-lg" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Horas Hombre Trabajadas</label>
+                            <input type="number" id="horasHombre" class="w-full p-2 border border-gray-300 rounded-lg" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Período</label>
+                            <select id="periodoIndicadores" class="w-full p-2 border border-gray-300 rounded-lg">
+                                <option value="mensual">Mensual</option>
+                                <option value="trimestral">Trimestral</option>
+                                <option value="semestral">Semestral</option>
+                                <option value="anual" selected>Anual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="calcularIndicadores()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-calculator mr-2"></i>Calcular Indicadores
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Tendencia de Indicadores</h3>
+                    <canvas id="chartIndicadores" height="300"></canvas>
+                </div>
+            </section>
+
+            <!-- Evaluación Resolución 0312 Section -->
+            <section id="evaluacion" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Evaluación Estándares Mínimos - Resolución 0312 de 2019</h2>
+                    <p class="text-gray-600">Autoevaluación del Sistema de Gestión SST</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">Resumen de Evaluación</h3>
+                            <p class="text-sm text-gray-500">Cumplimiento de estándares mínimos</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-4xl font-bold text-blue-600" id="puntajeTotal">0/100</p>
+                            <p class="text-sm text-gray-500">Puntos</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600">I. Planear</p>
+                            <p class="text-2xl font-bold text-blue-600" id="puntajePlanear">0/25</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600">II. Hacer</p>
+                            <p class="text-2xl font-bold text-green-600" id="puntajeHacer">0/60</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600">III. Verificar</p>
+                            <p class="text-2xl font-bold text-yellow-600" id="puntajeVerificar">0/5</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600">IV. Actuar</p>
+                            <p class="text-2xl font-bold text-purple-600" id="puntajeActuar">0/10</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Progreso Total</span>
+                            <span class="text-sm font-medium text-gray-700"><span id="porcentajeTotal">0</span>%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div id="barraProgreso" class="bg-blue-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-800 mb-2">Clasificación según puntaje:</h4>
+                        <ul class="text-sm space-y-1">
+                            <li><span class="font-medium">Crítico:</span> Menos de 60 puntos</li>
+                            <li><span class="font-medium">Moderadamente Aceptable:</span> 60 a 85 puntos</li>
+                            <li><span class="font-medium">Aceptable:</span> Más de 85 puntos</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Evaluación Detallada -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Evaluación Detallada por Estándar</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- I. PLANEAR -->
+                        <div class="border-l-4 border-blue-600 pl-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">I. PLANEAR (25 puntos)</h4>
+                            <div class="space-y-4" id="evaluacionPlanear">
+                                <!-- Se llenará dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- II. HACER -->
+                        <div class="border-l-4 border-green-600 pl-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">II. HACER (60 puntos)</h4>
+                            <div class="space-y-4" id="evaluacionHacer">
+                                <!-- Se llenará dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- III. VERIFICAR -->
+                        <div class="border-l-4 border-yellow-600 pl-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">III. VERIFICAR (5 puntos)</h4>
+                            <div class="space-y-4" id="evaluacionVerificar">
+                                <!-- Se llenará dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- IV. ACTUAR -->
+                        <div class="border-l-4 border-purple-600 pl-4">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">IV. ACTUAR (10 puntos)</h4>
+                            <div class="space-y-4" id="evaluacionActuar">
+                                <!-- Se llenará dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end space-x-4">
+                        <button onclick="guardarEvaluacion()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-save mr-2"></i>Guardar Evaluación
+                        </button>
+                        <button onclick="generarInformeEvaluacion()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+                            <i class="fas fa-file-pdf mr-2"></i>Generar Informe
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documentos Section -->
+            <section id="documentos" class="section-content">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Gestión Documental</h2>
+                    <p class="text-gray-600">Documentos del Sistema de Gestión SST</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-file-alt text-blue-600 text-3xl"></i>
+                            <span class="badge status-cumple">Vigente</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Política de SST</h3>
+                        <p class="text-sm text-gray-600 mb-4">Última actualización: <span id="fechaPolitica">-</span></p>
+                        <button onclick="verDocumento('politica')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Ver documento <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-tasks text-green-600 text-3xl"></i>
+                            <span class="badge status-pendiente">Pendiente</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Plan de Trabajo Anual</h3>
+                        <p class="text-sm text-gray-600 mb-4">Última actualización: <span id="fechaPlanTrabajo">-</span></p>
+                        <button onclick="verDocumento('plan')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Ver documento <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 text-3xl"></i>
+                            <span class="badge status-pendiente">Pendiente</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Matriz de Riesgos</h3>
+                        <p class="text-sm text-gray-600 mb-4">Última actualización: <span id="fechaMatriz">-</span></p>
+                        <button onclick="verDocumento('matriz')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Ver documento <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-folder text-purple-600 text-3xl"></i>
+                            <span class="badge status-pendiente">Pendiente</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Registros de Capacitación</h3>
+                        <p class="text-sm text-gray-600 mb-4">Última actualización: -</p>
+                        <button onclick="verDocumento('capacitaciones')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Ver documentos <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-ambulance text-red-600 text-3xl"></i>
+                            <span class="badge status-pendiente">Pendiente</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Investigación de Accidentes</h3>
+                        <p class="text-sm text-gray-600 mb-4">Última actualización: -</p>
+                        <button onclick="verDocumento('accidentes')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Ver documentos <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <i class="fas fa-plus-circle text-gray-400 text-3xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Subir Documento</h3>
+                        <p class="text-sm text-gray-600 mb-4">Agregar nuevo documento al sistema</p>
+                        <button onclick="subirDocumento()" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                            Seleccionar archivo <i class="fas fa-upload ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Estado de la aplicación (En producción, esto se guardaría en una base de datos)
+        let appData = {
+            empresa: {
+                nombre: 'Mi Empresa S.A.S.',
+                nit: '',
+                sector: '',
+                trabajadores: 0
+            },
+            politica: '',
+            objetivos: [],
+            responsable: {},
+            copasst: [],
+            planTrabajo: [],
+            riesgos: [],
+            accidentes: [],
+            capacitaciones: [],
+            inspecciones: [],
+            auditorias: [],
+            accionesMejora: [],
+            evaluacion: {},
+            actividades: []
+        };
+
+        // Cargar datos del localStorage
+        function cargarDatos() {
+            const datosGuardados = localStorage.getItem('sg-sst-data');
+            if (datosGuardados) {
+                appData = JSON.parse(datosGuardados);
+                actualizarInterfaz();
+            } else {
+                inicializarEvaluacion();
+            }
+        }
+
+        // Guardar datos en localStorage
+        function guardarDatos() {
+            localStorage.setItem('sg-sst-data', JSON.stringify(appData));
+            mostrarNotificacion('Datos guardados correctamente', 'success');
+        }
+
+        // Mostrar notificación
+        function mostrarNotificacion(mensaje, tipo = 'info') {
+            // Implementar sistema de notificaciones toast
+            alert(mensaje);
+        }
+
+        // Navegación entre secciones
+        function mostrarSeccion(seccionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remover clase active de todos los links
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(seccionId).classList.add('active');
+            
+            // Activar el link correspondiente
+            event.target.closest('.sidebar-link').classList.add('active');
+            
+            // Actualizar datos específicos de la sección
+            if (seccionId === 'dashboard') {
+                actualizarDashboard();
+            } else if (seccionId === 'evaluacion') {
+                cargarEvaluacion();
+            }
+        }
+
+        // Actualizar Dashboard
+        function actualizarDashboard() {
+            // Calcular cumplimiento total
+            const cumplimiento = calcularCumplimientoTotal();
+            document.getElementById('cumplimientoTotal').textContent = cumplimiento + '%';
+            
+            // Actualizar trabajadores
+            document.getElementById('trabajadoresActivos').textContent = appData.empresa.trabajadores || 0;
+            
+            // Contar riesgos altos
+            const riesgosAltos = appData.riesgos.filter(r => r.nivel === 'Alto' || r.nivel === 'Crítico').length;
+            document.getElementById('riesgosAltos').textContent = riesgosAltos;
+            
+            // Contar accidentes del año
+            const anioActual = new Date().getFullYear();
+            document.getElementById('anioActual').textContent = anioActual;
+            const accidentesAnio = appData.accidentes.filter(a => {
+                const fechaAccidente = new Date(a.fecha);
+                return fechaAccidente.getFullYear() === anioActual;
+            }).length;
+            document.getElementById('accidentesAnio').textContent = accidentesAnio;
+            
+            // Actualizar gráficos
+            actualizarGraficos();
+        }
+
+        // Actualizar gráficos
+        function actualizarGraficos() {
+            // Gráfico de cumplimiento por estándar
+            const ctxCumplimiento = document.getElementById('chartCumplimiento').getContext('2d');
+            new Chart(ctxCumplimiento, {
+                type: 'bar',
+                data: {
+                    labels: ['Planear', 'Hacer', 'Verificar', 'Actuar'],
+                    datasets: [{
+                        label: 'Cumplimiento (%)',
+                        data: [
+                            calcularCumplimientoPlanear(),
+                            calcularCumplimientoHacer(),
+                            calcularCumplimientoVerificar(),
+                            calcularCumplimientoActuar()
+                        ],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(234, 179, 8, 0.8)',
+                            'rgba(168, 85, 247, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de accidentes
+            const ctxAccidentes = document.getElementById('chartAccidentes').getContext('2d');
+            new Chart(ctxAccidentes, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    datasets: [{
+                        label: 'Accidentes',
+                        data: obtenerAccidentesPorMes(),
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funciones auxiliares para cálculo de cumplimiento
+        function calcularCumplimientoTotal() {
+            if (!appData.evaluacion || !appData.evaluacion.estandares) return 0;
+            const total = Object.values(appData.evaluacion.estandares).reduce((sum, val) => sum + (val || 0), 0);
+            return Math.round((total / 100) * 100);
+        }
+
+        function calcularCumplimientoPlanear() {
+            // Implementar según estándares de la Res 0312
+            return Math.random() * 100; // Placeholder
+        }
+
+        function calcularCumplimientoHacer() {
+            return Math.random() * 100; // Placeholder
+        }
+
+        function calcularCumplimientoVerificar() {
+            return Math.random() * 100; // Placeholder
+        }
+
+        function calcularCumplimientoActuar() {
+            return Math.random() * 100; // Placeholder
+        }
+
+        function obtenerAccidentesPorMes() {
+            const meses = new Array(12).fill(0);
+            const anioActual = new Date().getFullYear();
+            
+            appData.accidentes.forEach(acc => {
+                const fecha = new Date(acc.fecha);
+                if (fecha.getFullYear() === anioActual) {
+                    meses[fecha.getMonth()]++;
+                }
+            });
+            
+            return meses;
+        }
+
+        // Funciones de gestión - Planificar
+        function guardarPolitica() {
+            appData.politica = document.getElementById('politicaSST').value;
+            guardarDatos();
+            agregarActividad('Política de SST actualizada');
+        }
+
+        function agregarObjetivo() {
+            const texto = document.getElementById('nuevoObjetivo').value.trim();
+            if (texto) {
+                appData.objetivos.push({ id: Date.now(), texto: texto, estado: 'Activo' });
+                document.getElementById('nuevoObjetivo').value = '';
+                actualizarListaObjetivos();
+                guardarDatos();
+                agregarActividad('Nuevo objetivo agregado');
+            }
+        }
+
+        function actualizarListaObjetivos() {
+            const lista = document.getElementById('listaObjetivos');
+            lista.innerHTML = appData.objetivos.map(obj => `
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <span class="text-sm">${obj.texto}</span>
+                    <button onclick="eliminarObjetivo(${obj.id})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function eliminarObjetivo(id) {
+            appData.objetivos = appData.objetivos.filter(obj => obj.id !== id);
+            actualizarListaObjetivos();
+            guardarDatos();
+        }
+
+        function guardarResponsable() {
+            appData.responsable = {
+                nombre: document.getElementById('responsableNombre').value,
+                cargo: document.getElementById('responsableCargo').value,
+                licencia: document.getElementById('responsableLicencia').value
+            };
+            guardarDatos();
+            agregarActividad('Responsable de SST actualizado');
+        }
+
+        function agregarMiembroCOPASST() {
+            const nombre = document.getElementById('nuevoMiembroCOPASST').value.trim();
+            if (nombre) {
+                appData.copasst.push({ id: Date.now(), nombre: nombre });
+                document.getElementById('nuevoMiembroCOPASST').value = '';
+                actualizarListaCOPASST();
+                guardarDatos();
+            }
+        }
+
+        function actualizarListaCOPASST() {
+            const lista = document.getElementById('listaMiembrosCOPASST');
+            lista.innerHTML = appData.copasst.map(miembro => `
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <span class="text-sm">${miembro.nombre}</span>
+                    <button onclick="eliminarMiembroCOPASST(${miembro.id})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function eliminarMiembroCOPASST(id) {
+            appData.copasst = appData.copasst.filter(m => m.id !== id);
+            actualizarListaCOPASST();
+            guardarDatos();
+        }
+
+        // Funciones para nuevos registros
+        function nuevoRiesgo() {
+            mostrarNotificacion('Función para agregar riesgo - Implementar modal', 'info');
+        }
+
+        function nuevoAccidente() {
+            mostrarNotificacion('Función para reportar accidente - Implementar modal', 'info');
+        }
+
+        function nuevaCapacitacion() {
+            mostrarNotificacion('Función para nueva capacitación - Implementar modal', 'info');
+        }
+
+        function nuevaInspeccion() {
+            mostrarNotificacion('Función para nueva inspección - Implementar modal', 'info');
+        }
+
+        function nuevaAuditoria() {
+            mostrarNotificacion('Función para nueva auditoría - Implementar modal', 'info');
+        }
+
+        function nuevaAccionMejora() {
+            mostrarNotificacion('Función para nueva acción de mejora - Implementar modal', 'info');
+        }
+
+        function agregarActividadPlan() {
+            mostrarNotificacion('Función para agregar actividad al plan - Implementar modal', 'info');
+        }
+
+        // Sistema de actividades recientes
+        function agregarActividad(descripcion) {
+            const actividad = {
+                id: Date.now(),
+                descripcion: descripcion,
+                fecha: new Date().toISOString(),
+                usuario: 'Usuario'
+            };
+            
+            appData.actividades.unshift(actividad);
+            if (appData.actividades.length > 10) appData.actividades.pop();
+            
+            actualizarActividadesRecientes();
+        }
+
+        function actualizarActividadesRecientes() {
+            const container = document.getElementById('actividadesRecientes');
+            container.innerHTML = appData.actividades.map(act => {
+                const fecha = new Date(act.fecha);
+                const fechaTexto = fecha.toLocaleDateString('es-CO');
+                return `
+                    <div class="flex items-start space-x-4 pb-4 border-b">
+                        <div class="bg-blue-100 p-2 rounded-lg">
+                            <i class="fas fa-clipboard-list text-blue-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-gray-800 font-medium">${act.descripcion}</p>
+                            <p class="text-sm text-gray-500">Por ${act.usuario}</p>
+                        </div>
+                        <span class="text-xs text-gray-400">${fechaTexto}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Evaluación Resolución 0312
+        function inicializarEvaluacion() {
+            appData.evaluacion = {
+                estandares: {},
+                puntajePlanear: 0,
+                puntajeHacer: 0,
+                puntajeVerificar: 0,
+                puntajeActuar: 0,
+                puntajeTotal: 0
+            };
+        }
+
+        function cargarEvaluacion() {
+            // Aquí se cargarían los estándares de la Resolución 0312
+            // Por simplicidad, mostramos un ejemplo básico
+            const estandaresPlanear = [
+                { id: 1, nombre: 'Recursos financieros, técnicos, humanos y de otra índole', peso: 4 },
+                { id: 2, nombre: 'Capacitación SGSST', peso: 6 },
+                { id: 3, nombre: 'Conformación COPASST', peso: 4 },
+                { id: 4, nombre: 'Identificación de peligros, evaluación y valoración de riesgos', peso: 11 }
+            ];
+
+            renderizarEstandares('evaluacionPlanear', estandaresPlanear);
+            actualizarPuntajes();
+        }
+
+        function renderizarEstandares(containerId, estandares) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = estandares.map(est => `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-800">${est.nombre}</p>
+                            <p class="text-sm text-gray-500">Peso: ${est.peso} puntos</p>
+                        </div>
+                        <select onchange="actualizarEstandar(${est.id}, this.value)" class="p-2 border border-gray-300 rounded-lg">
+                            <option value="0">No Cumple</option>
+                            <option value="0.5">Cumple Parcialmente</option>
+                            <option value="1">Cumple Totalmente</option>
+                        </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function actualizarEstandar(id, valor) {
+            appData.evaluacion.estandares[id] = parseFloat(valor);
+            actualizarPuntajes();
+            guardarDatos();
+        }
+
+        function actualizarPuntajes() {
+            // Calcular puntajes por ciclo PHVA
+            // Esta es una implementación simplificada
+            const totalPlanear = 25;
+            const totalHacer = 60;
+            const totalVerificar = 5;
+            const totalActuar = 10;
+
+            const puntajePlanear = Math.round(totalPlanear * calcularCumplimientoPlanear() / 100);
+            const puntajeHacer = Math.round(totalHacer * calcularCumplimientoHacer() / 100);
+            const puntajeVerificar = Math.round(totalVerificar * calcularCumplimientoVerificar() / 100);
+            const puntajeActuar = Math.round(totalActuar * calcularCumplimientoActuar() / 100);
+
+            const puntajeTotal = puntajePlanear + puntajeHacer + puntajeVerificar + puntajeActuar;
+            const porcentaje = Math.round((puntajeTotal / 100) * 100);
+
+            document.getElementById('puntajePlanear').textContent = `${puntajePlanear}/25`;
+            document.getElementById('puntajeHacer').textContent = `${puntajeHacer}/60`;
+            document.getElementById('puntajeVerificar').textContent = `${puntajeVerificar}/5`;
+            document.getElementById('puntajeActuar').textContent = `${puntajeActuar}/10`;
+            document.getElementById('puntajeTotal').textContent = `${puntajeTotal}/100`;
+            document.getElementById('porcentajeTotal').textContent = porcentaje;
+            document.getElementById('barraProgreso').style.width = porcentaje + '%';
+
+            appData.evaluacion.puntajeTotal = puntajeTotal;
+        }
+
+        function guardarEvaluacion() {
+            guardarDatos();
+            agregarActividad('Evaluación de estándares mínimos actualizada');
+        }
+
+        function generarInformeEvaluacion() {
+            mostrarNotificacion('Generando informe de evaluación...', 'info');
+            // Implementar generación de PDF
+        }
+
+        // Indicadores
+        function calcularIndicadores() {
+            const numTrabajadores = parseFloat(document.getElementById('numTrabajadores').value) || 0;
+            const horasHombre = parseFloat(document.getElementById('horasHombre').value) || 0;
+            
+            // Obtener datos de accidentes
+            const accidentesPeriodo = appData.accidentes.length;
+            const diasPerdidos = appData.accidentes.reduce((sum, acc) => sum + (acc.diasPerdidos || 0), 0);
+
+            // Calcular índices
+            const indiceGravedad = numTrabajadores > 0 ? (accidentesPeriodo / numTrabajadores) * 100 : 0;
+            const indiceSeveridad = horasHombre > 0 ? (diasPerdidos * 240000) / horasHombre : 0;
+            const indiceILI = (indiceGravedad * indiceSeveridad) / 1000;
+
+            document.getElementById('indiceGravedad').textContent = indiceGravedad.toFixed(2);
+            document.getElementById('indiceSeveridad').textContent = indiceSeveridad.toFixed(2);
+            document.getElementById('indiceILI').textContent = indiceILI.toFixed(2);
+
+            appData.empresa.trabajadores = numTrabajadores;
+            guardarDatos();
+        }
+
+        // Documentos
+        function verDocumento(tipo) {
+            mostrarNotificacion(`Visualizando documento: ${tipo}`, 'info');
+        }
+
+        function subirDocumento() {
+            mostrarNotificacion('Función de carga de documentos - Implementar', 'info');
+        }
+
+        // Configuración
+        function mostrarConfiguracion() {
+            const nombre = prompt('Nombre de la empresa:', appData.empresa.nombre);
+            if (nombre) {
+                appData.empresa.nombre = nombre;
+                document.getElementById('empresaNombre').textContent = nombre;
+                guardarDatos();
+            }
+        }
+
+        // Actualizar interfaz completa
+        function actualizarInterfaz() {
+            document.getElementById('empresaNombre').textContent = appData.empresa.nombre;
+            document.getElementById('politicaSST').value = appData.politica || '';
+            
+            if (appData.responsable) {
+                document.getElementById('responsableNombre').value = appData.responsable.nombre || '';
+                document.getElementById('responsableCargo').value = appData.responsable.cargo || '';
+                document.getElementById('responsableLicencia').value = appData.responsable.licencia || '';
+            }
+            
+            actualizarListaObjetivos();
+            actualizarListaCOPASST();
+            actualizarActividadesRecientes();
+            actualizarDashboard();
+        }
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarDatos();
+            actualizarInterfaz();
+        });
+    </script>
+</body>
+</html>
